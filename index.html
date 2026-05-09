@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Umsatzplanungsrechner</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --accent:#185FA5;
+  --accent-bg:rgba(24,95,165,0.08);
+  --color-bg-primary:#ffffff;
+  --color-bg-secondary:#f5f4f0;
+  --color-bg-tertiary:#eeecea;
+  --color-bg-info:#e6f1fb;
+  --color-bg-success:#eaf3de;
+  --color-bg-warning:#faeeda;
+  --color-bg-danger:#fcebeb;
+  --color-text-primary:#1a1a18;
+  --color-text-secondary:#5f5e5a;
+  --color-text-tertiary:#888780;
+  --color-text-info:#185fa5;
+  --color-text-success:#3b6d11;
+  --color-text-warning:#854f0b;
+  --color-text-danger:#a32d2d;
+  --color-border-lo:rgba(0,0,0,0.10);
+  --color-border-md:rgba(0,0,0,0.20);
+  --color-border-hi:rgba(0,0,0,0.30);
+  --color-border-info:#185fa5;
+  --color-border-success:#3b6d11;
+  --color-border-warning:#854f0b;
+  --color-border-danger:#a32d2d;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --r-md:8px;--r-lg:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --color-bg-primary:#1e1e1c;--color-bg-secondary:#2a2a28;--color-bg-tertiary:#242422;
+  --color-bg-info:#042c53;--color-bg-success:#173404;--color-bg-warning:#412402;--color-bg-danger:#501313;
+  --color-text-primary:#f0ede8;--color-text-secondary:#b4b2a9;--color-text-tertiary:#888780;
+  --color-text-info:#85b7eb;--color-text-success:#97c459;--color-text-warning:#ef9f27;--color-text-danger:#f09595;
+  --color-border-lo:rgba(255,255,255,0.08);--color-border-md:rgba(255,255,255,0.18);--color-border-hi:rgba(255,255,255,0.28);
+  --color-border-info:#85b7eb;--color-border-success:#97c459;--color-border-warning:#ef9f27;--color-border-danger:#f09595;
+}}
+
+body{font-family:var(--font);background:var(--color-bg-tertiary);color:var(--color-text-primary);min-height:100vh;line-height:1.5}
+
+.page-wrap{max-width:980px;margin:0 auto;padding:0 1.25rem 4rem}
+
+.brand-bar{height:4px;background:var(--accent);margin-bottom:0}
+
+.page-header{background:var(--color-bg-primary);border-bottom:0.5px solid var(--color-border-lo);padding:1.25rem 1.25rem 1rem;margin:0 -1.25rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header-left{display:flex;flex-direction:column;gap:6px}
+.header-brand{display:flex;align-items:center;gap:12px}
+.brand-name-input{font-size:20px;font-weight:500;color:var(--color-text-primary);background:transparent;border:none;outline:none;padding:0;width:320px;font-family:var(--font)}
+.brand-name-input:hover,.brand-name-input:focus{background:var(--color-bg-secondary);border-radius:4px;padding:0 6px}
+.header-meta{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--color-text-secondary)}
+.header-meta input[type="number"]{width:80px;height:28px;padding:0 8px;font-size:13px;border:0.5px solid var(--color-border-md);border-radius:var(--r-md);background:var(--color-bg-primary);color:var(--color-text-primary);font-family:var(--font);outline:none}
+.accent-picker-wrap{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-text-secondary)}
+.accent-picker-wrap input[type="color"]{width:28px;height:28px;padding:2px;border:0.5px solid var(--color-border-md);border-radius:6px;cursor:pointer;background:transparent}
+
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0.5px solid var(--color-border-md);background:transparent;border-radius:var(--r-md);padding:7px 14px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font);transition:background .12s;white-space:nowrap}
+.btn:hover{background:var(--color-bg-secondary)}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-accent:hover{opacity:.88}
+
+input[type="number"],input[type="text"],select{height:36px;padding:0 10px;border:0.5px solid var(--color-border-md);border-radius:var(--r-md);background:var(--color-bg-primary);color:var(--color-text-primary);font-size:14px;font-family:var(--font);outline:none;width:100%}
+input[type="number"]:focus,select:focus,input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-bg)}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--color-border-md);outline:none;flex:1}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--color-text-primary);cursor:pointer;border:none}
+input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--color-text-primary);cursor:pointer;border:none}
+
+.card{background:var(--color-bg-primary);border:0.5px solid var(--color-border-lo);border-radius:var(--r-lg);padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title-actions{display:flex;gap:6px}
+
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.metric-grid-2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.metric{background:var(--color-bg-secondary);border-radius:var(--r-md);padding:.875rem}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-value{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.metric-sub{font-size:12px;margin-top:2px;color:var(--color-text-tertiary)}
+.metric.accent-border{border-left:3px solid var(--accent)}
+.metric.success-border{border-left:3px solid #1D9E75}
+.metric.danger-border{border-left:3px solid #D85A30}
+.metric.warn-border{border-left:3px solid #BA7517}
+
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+hr.divider{border:none;border-top:0.5px solid var(--color-border-lo);margin:1.25rem 0}
+.range-row{display:flex;align-items:center;gap:8px}
+.range-val{font-size:13px;font-weight:500;min-width:36px}
+
+label{font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px}
+
+.prod-header{display:grid;grid-template-columns:2fr 90px 90px 110px 70px;gap:10px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-lo);margin-bottom:4px}
+.prod-header span{font-size:12px;color:var(--color-text-secondary);text-align:right}
+.prod-header span:first-child{text-align:left}
+.prod-row{display:grid;grid-template-columns:2fr 90px 90px 110px 70px;gap:10px;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--color-border-lo)}
+.prod-row:last-of-type{border-bottom:none}
+.prod-name{display:flex;align-items:center;gap:8px}
+.prod-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.prod-title{font-size:13px;font-weight:500}
+.prod-sub{font-size:11px;color:var(--color-text-secondary)}
+.prod-footer{display:grid;grid-template-columns:2fr 90px 90px 110px 70px;gap:10px;padding:10px;background:var(--color-bg-secondary);border-radius:var(--r-md);margin-top:6px;font-size:13px;font-weight:500}
+
+.gap-hint{display:none;margin-top:10px;padding:10px 12px;border-radius:var(--r-md);font-size:13px;border:0.5px solid}
+
+.cost-header{display:grid;grid-template-columns:1fr 130px 110px 32px;gap:8px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-lo);margin-bottom:4px}
+.cost-header span{font-size:12px;color:var(--color-text-secondary);text-align:right}
+.cost-header span:first-child{text-align:left}
+.cost-row{display:grid;grid-template-columns:1fr 130px 110px 32px;gap:8px;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-lo)}
+.cost-row:last-of-type{border-bottom:none}
+.cost-footer{display:grid;grid-template-columns:1fr 130px 110px 32px;gap:8px;padding:10px;background:var(--color-bg-secondary);border-radius:var(--r-md);margin-top:6px;font-size:13px;font-weight:500}
+.del-btn{border:none;background:transparent;color:var(--color-text-tertiary);cursor:pointer;font-size:16px;line-height:1;padding:4px;border-radius:4px;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.del-btn:hover{background:var(--color-bg-danger);color:var(--color-text-danger)}
+
+.csv-drop-zone{border:1.5px dashed var(--color-border-md);border-radius:var(--r-md);padding:16px;text-align:center;font-size:13px;color:var(--color-text-secondary);cursor:pointer;transition:border-color .15s,background .15s;margin-top:10px}
+.csv-drop-zone:hover,.csv-drop-zone.drag-over{border-color:var(--accent);background:var(--accent-bg)}
+.csv-drop-zone strong{color:var(--color-text-info);text-decoration:underline;cursor:pointer}
+.csv-status{font-size:12px;margin-top:6px;padding:8px 10px;border-radius:var(--r-md);display:none}
+
+.guv-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.guv-metric{background:var(--color-bg-primary);border:0.5px solid var(--color-border-lo);border-radius:var(--r-md);padding:.875rem;position:relative;overflow:hidden}
+.guv-metric::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gm-color,var(--accent))}
+.guv-metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.guv-metric-value{font-size:20px;font-weight:500}
+.guv-metric-sub{font-size:12px;margin-top:2px}
+
+.tab-bar{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap}
+.tab-btn{border:0.5px solid var(--color-border-md);background:transparent;border-radius:var(--r-md);padding:6px 14px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font);transition:background .12s}
+.tab-btn:hover{background:var(--color-bg-secondary)}
+.tab-btn.active{background:var(--color-bg-secondary);color:var(--color-text-primary);font-weight:500}
+.pane{display:none}.pane.active{display:block}
+
+.legend{display:flex;gap:16px;font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.chart-wrap{position:relative;width:100%;height:260px}
+.chart-wrap-sm{position:relative;width:100%;height:240px}
+.chart-wrap-lg{position:relative;width:100%;height:300px}
+
+.month-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.month-cell{display:flex;flex-direction:column;gap:3px}
+.month-name-lbl{font-size:11px;color:var(--color-text-tertiary)}
+.growth-pos{color:#1D9E75}.growth-neg{color:#D85A30}
+
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px}
+.badge-success{background:var(--color-bg-success);color:var(--color-text-success)}
+.badge-danger{background:var(--color-bg-danger);color:var(--color-text-danger)}
+.badge-info{background:var(--color-bg-info);color:var(--color-text-info)}
+
+@media(max-width:640px){
+  .metric-grid,.metric-grid-2,.guv-strip{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:1fr}
+  .prod-header,.prod-row,.prod-footer{grid-template-columns:1fr 80px 80px}
+  .cost-header,.cost-row,.cost-footer{grid-template-columns:1fr 100px 80px 28px}
+  .header-actions{width:100%}
+  .brand-name-input{width:220px}
+}
+
+@media print{
+  body{background:#fff}
+  .page-wrap{padding:0 1rem 2rem}
+  .no-print,.btn,.header-actions,.card-title-actions,.del-btn,.csv-drop-zone,.csv-status,.tab-bar{display:none!important}
+  .pane{display:block!important}
+  .card{break-inside:avoid;box-shadow:none;border:0.5px solid #ccc}
+  .page-header{border-bottom:1px solid #ccc}
+  .brand-name-input{pointer-events:none}
+  input[type="number"],input[type="text"],select{border:none;background:transparent;padding:0;height:auto;pointer-events:none}
+  .brand-bar{background:var(--accent)}
+  @page{margin:15mm}
+}
+</style>
+</head>
+<body>
+
+<div class="brand-bar" id="brand-bar"></div>
+
+<div class="page-wrap">
+
+<div class="page-header no-print-bg">
+  <div class="header-left">
+    <div class="header-brand">
+      <input class="brand-name-input" id="brand-name" type="text" value="Mein Unternehmen" placeholder="Firmenname eingeben">
+    </div>
+    <div class="header-meta">
+      <span>Geschäftsjahr</span>
+      <input type="number" id="geschaeftsjahr" value="2025" min="2000" max="2099" step="1">
+      <div class="accent-picker-wrap">
+        <span>Akzentfarbe</span>
+        <input type="color" id="accent-color" value="#185FA5" title="Markenfarbe wählen">
+      </div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn no-print" onclick="exportCSV()">CSV exportieren</button>
+    <button class="btn no-print" onclick="exportPDF()">PDF exportieren</button>
+  </div>
+</div>
+
+<div class="metric-grid">
+  <div class="metric accent-border">
+    <div class="metric-label">Jahresumsatz (Plan)</div>
+    <div class="metric-value" id="m-jahresumsatz">€0</div>
+    <div class="metric-sub" id="m-basis-label">Basis: €0 Vorjahr</div>
+  </div>
+  <div class="metric success-border">
+    <div class="metric-label">Produkt-Umsatz</div>
+    <div class="metric-value" id="m-produkt-total">€0</div>
+    <div class="metric-sub" id="m-produkt-share">0% des Plans</div>
+  </div>
+  <div class="metric warn-border">
+    <div class="metric-label">Wachstum</div>
+    <div class="metric-value" id="m-wachstum-abs">€0</div>
+    <div class="metric-sub growth-pos" id="m-wachstum-pct">+0%</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Best-Case Potential</div>
+    <div class="metric-value" id="m-bestcase">€0</div>
+    <div class="metric-sub" id="m-bestcase-pct">+0% Upside</div>
+  </div>
+</div>
+
+<div class="guv-strip">
+  <div class="guv-metric" style="--gm-color:var(--accent)">
+    <div class="guv-metric-label">Umsatz</div>
+    <div class="guv-metric-value" id="g-umsatz" style="color:var(--accent)">€0</div>
+    <div class="guv-metric-sub" style="color:var(--color-text-tertiary)">Jahresplan</div>
+  </div>
+  <div class="guv-metric" style="--gm-color:#D85A30">
+    <div class="guv-metric-label">Gesamtkosten</div>
+    <div class="guv-metric-value" id="g-kosten" style="color:#D85A30">€0</div>
+    <div class="guv-metric-sub" style="color:var(--color-text-tertiary)" id="g-kosten-sub">0 Kategorien</div>
+  </div>
+  <div class="guv-metric" style="--gm-color:#1D9E75">
+    <div class="guv-metric-label">Betriebsergebnis</div>
+    <div class="guv-metric-value" id="g-ergebnis">€0</div>
+    <div class="guv-metric-sub" id="g-ergebnis-sub" style="color:var(--color-text-tertiary)">Umsatz – Kosten</div>
+  </div>
+  <div class="guv-metric" style="--gm-color:#534AB7">
+    <div class="guv-metric-label">Marge</div>
+    <div class="guv-metric-value" id="g-marge" style="color:#534AB7">0%</div>
+    <div class="guv-metric-sub" id="g-marge-sub" style="color:var(--color-text-tertiary)">Ergebnis / Umsatz</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Planungsparameter</div>
+  <div class="grid-3">
+    <div>
+      <label>Vorjahresumsatz (€)</label>
+      <input type="number" id="p-vorjahr" value="500000" step="1000">
+    </div>
+    <div>
+      <label>Wachstumsziel (%)</label>
+      <input type="number" id="p-wachstum" value="15" step="0.5" min="-100" max="500">
+    </div>
+    <div>
+      <label>Saisonalitätsprofil</label>
+      <select id="p-saison">
+        <option value="gleichmaessig">Gleichmäßig</option>
+        <option value="q4-stark">Q4-stark</option>
+        <option value="sommer">Sommer-Peak</option>
+        <option value="q1-stark">Q1-stark</option>
+        <option value="manuell">Manuell</option>
+      </select>
+    </div>
+  </div>
+  <div id="manuell-bereich" style="display:none;margin-top:12px">
+    <label>Monatsgewichtung (%, Summe = 100%)</label>
+    <div class="month-grid" id="month-inputs"></div>
+    <p id="gewichtung-summe" style="font-size:12px;color:var(--color-text-tertiary);margin-top:6px"></p>
+  </div>
+  <hr class="divider">
+  <div class="grid-3">
+    <div>
+      <label>Best-Case-Puffer (%)</label>
+      <div class="range-row">
+        <input type="range" id="p-bestcase" min="0" max="50" value="20" step="1">
+        <span class="range-val" id="p-bestcase-val">20%</span>
+      </div>
+    </div>
+    <div>
+      <label>Worst-Case-Abschlag (%)</label>
+      <div class="range-row">
+        <input type="range" id="p-worstcase" min="0" max="50" value="15" step="1">
+        <span class="range-val" id="p-worstcase-val">15%</span>
+      </div>
+    </div>
+    <div>
+      <label>Währung</label>
+      <select id="p-currency">
+        <option value="€">€ Euro</option>
+        <option value="$">$ US-Dollar</option>
+        <option value="CHF">CHF Franken</option>
+        <option value="£">£ Pfund</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Produktmix &amp; Umsatztreiber</div>
+  <div class="prod-header">
+    <span>Produkt / Service</span><span>Preis</span><span>Menge/Jahr</span><span>Jahresumsatz</span><span>Anteil</span>
+  </div>
+  <div class="prod-row">
+    <div class="prod-name"><div class="prod-dot" style="background:#185FA5"></div><div><div class="prod-title">Jahresabos</div><div class="prod-sub">à 690 € / Abo</div></div></div>
+    <div style="text-align:right;font-size:13px;color:var(--color-text-secondary)">690 €</div>
+    <div style="text-align:right"><input type="number" id="qty-0" value="200" min="0" step="1" style="width:80px;text-align:right"></div>
+    <div style="text-align:right;font-size:13px;font-weight:500" id="rev-0">—</div>
+    <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)" id="share-0">—</div>
+  </div>
+  <div class="prod-row">
+    <div class="prod-name"><div class="prod-dot" style="background:#1D9E75"></div><div><div class="prod-title">Monatsabos</div><div class="prod-sub">à 69 € / Monat = 828 €/Jahr</div></div></div>
+    <div style="text-align:right;font-size:13px;color:var(--color-text-secondary)">828 €/J</div>
+    <div style="text-align:right"><input type="number" id="qty-1" value="150" min="0" step="1" style="width:80px;text-align:right"></div>
+    <div style="text-align:right;font-size:13px;font-weight:500" id="rev-1">—</div>
+    <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)" id="share-1">—</div>
+  </div>
+  <div class="prod-row">
+    <div class="prod-name"><div class="prod-dot" style="background:#D85A30"></div><div><div class="prod-title">Firmenlizenzen</div><div class="prod-sub">à 990 € / Lizenz</div></div></div>
+    <div style="text-align:right;font-size:13px;color:var(--color-text-secondary)">990 €</div>
+    <div style="text-align:right"><input type="number" id="qty-2" value="80" min="0" step="1" style="width:80px;text-align:right"></div>
+    <div style="text-align:right;font-size:13px;font-weight:500" id="rev-2">—</div>
+    <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)" id="share-2">—</div>
+  </div>
+  <div class="prod-row">
+    <div class="prod-name"><div class="prod-dot" style="background:#BA7517"></div><div><div class="prod-title">Consulting – TCLD Sprint</div><div class="prod-sub">à 5.000 € / Sprint</div></div></div>
+    <div style="text-align:right;font-size:13px;color:var(--color-text-secondary)">5.000 €</div>
+    <div style="text-align:right"><input type="number" id="qty-3" value="20" min="0" step="1" style="width:80px;text-align:right"></div>
+    <div style="text-align:right;font-size:13px;font-weight:500" id="rev-3">—</div>
+    <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)" id="share-3">—</div>
+  </div>
+  <div class="prod-footer">
+    <div>Summe Produkte</div><div></div><div></div>
+    <div style="text-align:right" id="prod-sum-total">—</div>
+    <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)">100%</div>
+  </div>
+  <div class="gap-hint" id="gap-hint"></div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <span>Kostenseite</span>
+    <div class="card-title-actions no-print">
+      <button class="btn" onclick="addKostenRow()" style="font-size:12px;padding:5px 10px">+ Kategorie</button>
+      <button class="btn" onclick="document.getElementById('csv-file-input').click()" style="font-size:12px;padding:5px 10px">CSV importieren</button>
+      <input type="file" id="csv-file-input" accept=".csv,.txt" style="display:none" onchange="handleCSVUpload(this)">
+    </div>
+  </div>
+
+  <div class="csv-drop-zone no-print" id="csv-drop-zone" onclick="document.getElementById('csv-file-input').click()">
+    <strong>CSV hochladen</strong> — Lexoffice-Export oder eigene Datei (Kategorie;Betrag oder Lexoffice-Format)<br>
+    <span style="font-size:11px;color:var(--color-text-tertiary)">Akzeptiert: Semikolon- oder kommaseparierte CSV mit Spalten für Beschreibung und Betrag</span>
+  </div>
+  <div class="csv-status" id="csv-status"></div>
+
+  <div style="margin-top:14px">
+    <div class="cost-header">
+      <span style="text-align:left">Kostenkategorie</span>
+      <span>Jahresbetrag (€)</span>
+      <span>Ø Monat</span>
+      <span></span>
+    </div>
+    <div id="kosten-rows"></div>
+    <div class="cost-footer" id="kosten-footer">
+      <div>Gesamtkosten</div>
+      <div style="text-align:right" id="k-sum-jahr">€0</div>
+      <div style="text-align:right" id="k-sum-monat">€0</div>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="monat">Monatsplanung</button>
+    <button class="tab-btn" data-tab="guv">GuV-Übersicht</button>
+    <button class="tab-btn" data-tab="produktmix">Produktmix</button>
+    <button class="tab-btn" data-tab="kosten-chart">Kosten</button>
+    <button class="tab-btn" data-tab="szenario">Szenarioanalyse</button>
+    <button class="tab-btn" data-tab="detail">Detailtabelle</button>
+  </div>
+
+  <div id="tab-monat" class="pane active">
+    <div class="legend">
+      <span><span class="legend-dot" style="background:var(--accent)"></span>Planumsatz</span>
+      <span><span class="legend-dot" style="background:#1D9E75"></span>Best-Case</span>
+      <span><span class="legend-dot" style="background:#D85A30"></span>Worst-Case</span>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-monat" role="img" aria-label="Monatliche Planumsätze mit Best- und Worst-Case-Bandbreite"></canvas></div>
+  </div>
+
+  <div id="tab-guv" class="pane">
+    <div class="legend">
+      <span><span class="legend-dot" style="background:var(--accent)"></span>Umsatz</span>
+      <span><span class="legend-dot" style="background:#D85A30"></span>Kosten</span>
+      <span><span class="legend-dot" style="background:#1D9E75"></span>Ergebnis</span>
+    </div>
+    <div class="chart-wrap-lg"><canvas id="chart-guv" role="img" aria-label="Monatliche GuV: Umsatz, Kosten und Ergebnis"></canvas></div>
+  </div>
+
+  <div id="tab-produktmix" class="pane">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div class="legend" id="donut-legend"></div>
+        <div class="chart-wrap-sm"><canvas id="chart-donut" role="img" aria-label="Donut-Diagramm Umsatzanteil nach Produkt"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-wrap"><canvas id="chart-stack" role="img" aria-label="Gestapeltes Balkendiagramm Produktumsatz pro Monat"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-kosten-chart" class="pane">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div class="legend" id="kosten-donut-legend"></div>
+        <div class="chart-wrap-sm"><canvas id="chart-kosten-donut" role="img" aria-label="Donut-Diagramm Kostenanteil nach Kategorie"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-wrap"><canvas id="chart-kosten-bar" role="img" aria-label="Monatliche Kosten nach Kategorie"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-szenario" class="pane">
+    <div class="chart-wrap"><canvas id="chart-szenario" role="img" aria-label="Jahresumsatz im Drei-Szenarien-Vergleich"></canvas></div>
+  </div>
+
+  <div id="tab-detail" class="pane">
+    <div id="detail-table" style="overflow-x:auto"></div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MONATE = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const PROD_PREISE = [690,828,990,5000];
+const PROD_COLORS = ['#185FA5','#1D9E75','#D85A30','#BA7517'];
+const PROD_NAMES = ['Jahresabos','Monatsabos','Firmenlizenzen','Consulting'];
+const KOSTEN_COLORS = ['#534AB7','#0F6E56','#993C1D','#993556','#5F5E5A','#185FA5','#3B6D11','#854F0B'];
+const SAISON = {
+  gleichmaessig:[8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.37,8.33],
+  'q4-stark':[6,6,7,7,7,7,7,7,7,8,12,19],
+  sommer:[6,6,7,8,9,11,12,11,10,8,7,5],
+  'q1-stark':[12,11,10,9,8,7,7,7,8,8,7,6],
+  manuell:null
+};
+let manuelleGew=[8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.33,8.37,8.33];
+let charts={};
+let kostenIdCounter=10;
+
+let kostenKategorien=[
+  {id:1,name:'Personalkosten',betrag:180000},
+  {id:2,name:'Marketing & Vertrieb',betrag:30000},
+  {id:3,name:'Miete & Infrastruktur',betrag:24000},
+  {id:4,name:'Software & Tools',betrag:12000},
+  {id:5,name:'Sonstiges',betrag:10000}
+];
+
+function sym(){return document.getElementById('p-currency').value}
+function fmt(v){return sym()+Math.round(v).toLocaleString('de-DE')}
+function pct(v){return(v>=0?'+':'')+v.toFixed(1)+'%'}
+function getGew(){const p=document.getElementById('p-saison').value;return p==='manuell'?manuelleGew:SAISON[p]}
+function getProdUmsatz(){return PROD_PREISE.map((p,i)=>p*(parseFloat(document.getElementById('qty-'+i).value)||0))}
+function destroyChart(id){if(charts[id]){charts[id].destroy();charts[id]=null}}
+function getAccent(){return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#185FA5'}
+
+function getKostenTotal(){return kostenKategorien.reduce((a,k)=>a+(parseFloat(k.betrag)||0),0)}
+function getKostenMonate(){
+  const gew=getGew();
+  return kostenKategorien.map(k=>gew.map(g=>(parseFloat(k.betrag)||0)*g/100));
+}
+
+function renderKostenRows(){
+  const container=document.getElementById('kosten-rows');
+  container.innerHTML='';
+  let total=0;
+  kostenKategorien.forEach((k,idx)=>{
+    const betrag=parseFloat(k.betrag)||0;
+    total+=betrag;
+    const row=document.createElement('div');
+    row.className='cost-row';
+    row.innerHTML=`
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:8px;height:8px;border-radius:50%;background:${KOSTEN_COLORS[idx%KOSTEN_COLORS.length]};flex-shrink:0"></div>
+        <input type="text" value="${k.name}" style="border:none;background:transparent;font-size:13px;font-weight:500;padding:0;height:auto;color:var(--color-text-primary);width:100%" onchange="kostenKategorien[${idx}].name=this.value;berechne()">
+      </div>
+      <div style="text-align:right">
+        <input type="number" value="${betrag}" min="0" step="100" style="width:120px;text-align:right;font-size:13px" onchange="kostenKategorien[${idx}].betrag=parseFloat(this.value)||0;berechne()">
+      </div>
+      <div style="text-align:right;font-size:13px;color:var(--color-text-secondary)">${fmt(betrag/12)}</div>
+      <div><button class="del-btn no-print" onclick="deleteKostenRow(${idx})" title="Löschen">×</button></div>
+    `;
+    container.appendChild(row);
+  });
+  document.getElementById('k-sum-jahr').textContent=fmt(total);
+  document.getElementById('k-sum-monat').textContent=fmt(total/12);
+}
+
+function addKostenRow(){
+  kostenKategorien.push({id:kostenIdCounter++,name:'Neue Kategorie',betrag:0});
+  renderKostenRows();
+  berechne();
+}
+
+function deleteKostenRow(idx){
+  kostenKategorien.splice(idx,1);
+  renderKostenRows();
+  berechne();
+}
+
+function berechne(){
+  const vorjahr=parseFloat(document.getElementById('p-vorjahr').value)||0;
+  const wachstum=parseFloat(document.getElementById('p-wachstum').value)||0;
+  const bcP=parseFloat(document.getElementById('p-bestcase').value)||0;
+  const wcP=parseFloat(document.getElementById('p-worstcase').value)||0;
+  const jahresplan=vorjahr*(1+wachstum/100);
+  const bestcase=jahresplan*(1+bcP/100);
+  const worstcase=jahresplan*(1-wcP/100);
+  const wAbs=jahresplan-vorjahr;
+  const wPct=vorjahr>0?(wAbs/vorjahr)*100:0;
+  const prodUmsatz=getProdUmsatz();
+  const prodTotal=prodUmsatz.reduce((a,b)=>a+b,0);
+  const kostenTotal=getKostenTotal();
+  const ergebnis=jahresplan-kostenTotal;
+  const marge=jahresplan>0?(ergebnis/jahresplan)*100:0;
+
+  document.getElementById('m-jahresumsatz').textContent=fmt(jahresplan);
+  document.getElementById('m-basis-label').textContent='Basis: '+fmt(vorjahr)+' Vorjahr';
+  document.getElementById('m-produkt-total').textContent=fmt(prodTotal);
+  document.getElementById('m-produkt-share').textContent=jahresplan>0?(prodTotal/jahresplan*100).toFixed(1)+'% des Plans':'—';
+  document.getElementById('m-wachstum-abs').textContent=fmt(wAbs);
+  const wEl=document.getElementById('m-wachstum-pct');
+  wEl.textContent=pct(wPct);
+  wEl.className='metric-sub '+(wPct>=0?'growth-pos':'growth-neg');
+  document.getElementById('m-bestcase').textContent=fmt(bestcase);
+  document.getElementById('m-bestcase-pct').textContent='+'+bcP+'% Upside';
+
+  document.getElementById('g-umsatz').textContent=fmt(jahresplan);
+  document.getElementById('g-kosten').textContent=fmt(kostenTotal);
+  document.getElementById('g-kosten-sub').textContent=kostenKategorien.length+' Kategorien';
+  const ergebnisEl=document.getElementById('g-ergebnis');
+  ergebnisEl.textContent=fmt(ergebnis);
+  ergebnisEl.style.color=ergebnis>=0?'#1D9E75':'#D85A30';
+  const margeEl=document.getElementById('g-marge');
+  margeEl.textContent=(marge>=0?'+':'')+marge.toFixed(1)+'%';
+  margeEl.style.color=marge>=0?'#534AB7':'#D85A30';
+  document.getElementById('g-ergebnis-sub').textContent=ergebnis>=0?'Gewinn':'Verlust';
+
+  prodUmsatz.forEach((rev,i)=>{
+    document.getElementById('rev-'+i).textContent=fmt(rev);
+    document.getElementById('share-'+i).textContent=prodTotal>0?(rev/prodTotal*100).toFixed(1)+'%':'—';
+  });
+  document.getElementById('prod-sum-total').textContent=fmt(prodTotal);
+
+  const gap=jahresplan-prodTotal;
+  const gEl=document.getElementById('gap-hint');
+  if(Math.abs(gap)>10){
+    gEl.style.display='block';
+    if(gap>0){gEl.style.background='var(--color-bg-warning)';gEl.style.borderColor='var(--color-border-warning)';gEl.style.color='var(--color-text-warning)';gEl.innerHTML='⚠ Planungslücke: '+fmt(gap)+' fehlen noch.';}
+    else{gEl.style.background='var(--color-bg-success)';gEl.style.borderColor='var(--color-border-success)';gEl.style.color='var(--color-text-success)';gEl.innerHTML='✓ Produktmix übersteift den Plan um '+fmt(Math.abs(gap))+'.';}
+  }else{gEl.style.display='none'}
+
+  renderKostenRows();
+  const gew=getGew();
+  const planMonate=gew.map(g=>jahresplan*g/100);
+  const bcMonate=planMonate.map(v=>v*(1+bcP/100));
+  const wcMonate=planMonate.map(v=>v*(1-wcP/100));
+  const prodMonate=prodUmsatz.map(rev=>gew.map(g=>rev*g/100));
+  const kostenMonate=getKostenMonate();
+  const kostenSumMonate=MONATE.map((_,i)=>kostenMonate.reduce((a,km)=>a+km[i],0));
+  const ergebnisMonate=planMonate.map((p,i)=>p-kostenSumMonate[i]);
+
+  const accent=getAccent();
+  updateChartMonat(planMonate,bcMonate,wcMonate,accent);
+  updateChartGuV(planMonate,kostenSumMonate,ergebnisMonate,accent);
+  updateChartDonut(prodUmsatz,prodTotal,accent);
+  updateChartStack(prodMonate);
+  updateChartKostenDonut(kostenKategorien);
+  updateChartKostenBar(kostenMonate);
+  updateChartSzenario(worstcase,jahresplan,bestcase,accent);
+  updateDetailTable(planMonate,bcMonate,wcMonate,vorjahr,gew,prodMonate,kostenSumMonate,ergebnisMonate);
+}
+
+function updateChartMonat(plan,bc,wc,accent){
+  destroyChart('monat');
+  charts['monat']=new Chart(document.getElementById('chart-monat'),{
+    type:'bar',
+    data:{labels:MONATE,datasets:[
+      {label:'Best-Case',data:bc,backgroundColor:'rgba(29,158,117,0.15)',borderColor:'#1D9E75',borderWidth:1},
+      {label:'Planumsatz',data:plan,backgroundColor:accent,borderWidth:0},
+      {label:'Worst-Case',data:wc,backgroundColor:'rgba(216,90,48,0.15)',borderColor:'#D85A30',borderWidth:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{autoSkip:false,font:{size:11},color:'#888'},grid:{display:false}},
+        y:{ticks:{callback:v=>sym()+(v/1000).toFixed(0)+'k',font:{size:11},color:'#888'},grid:{color:'rgba(128,128,128,0.1)'}}}}
+  });
+}
+
+function updateChartGuV(umsatz,kosten,ergebnis,accent){
+  destroyChart('guv');
+  charts['guv']=new Chart(document.getElementById('chart-guv'),{
+    type:'bar',
+    data:{labels:MONATE,datasets:[
+      {label:'Umsatz',data:umsatz,backgroundColor:accent+'33',borderColor:accent,borderWidth:1,order:2},
+      {label:'Kosten',data:kosten,backgroundColor:'rgba(216,90,48,0.25)',borderColor:'#D85A30',borderWidth:1,order:2},
+      {label:'Ergebnis',data:ergebnis,type:'line',borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.1)',borderWidth:2,pointRadius:3,fill:true,order:1,tension:0.3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{autoSkip:false,font:{size:11},color:'#888'},grid:{display:false}},
+        y:{ticks:{callback:v=>sym()+(v/1000).toFixed(0)+'k',font:{size:11},color:'#888'},grid:{color:'rgba(128,128,128,0.1)'}}}}
+  });
+}
+
+function updateChartDonut(revs,total,accent){
+  destroyChart('donut');
+  document.getElementById('donut-legend').innerHTML=PROD_NAMES.map((n,i)=>{
+    const share=total>0?(revs[i]/total*100).toFixed(1):'0';
+    return`<span><span class="legend-dot" style="background:${PROD_COLORS[i]}"></span>${n} ${share}%</span>`;
+  }).join('');
+  charts['donut']=new Chart(document.getElementById('chart-donut'),{
+    type:'doughnut',
+    data:{labels:PROD_NAMES,datasets:[{data:revs,backgroundColor:PROD_COLORS,borderWidth:2,borderColor:'rgba(255,255,255,0.3)'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}}}
+  });
+}
+
+function updateChartStack(prodMonate){
+  destroyChart('stack');
+  charts['stack']=new Chart(document.getElementById('chart-stack'),{
+    type:'bar',
+    data:{labels:MONATE,datasets:PROD_NAMES.map((n,i)=>({label:n,data:prodMonate[i],backgroundColor:PROD_COLORS[i],borderWidth:0,stack:'s'}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,ticks:{autoSkip:false,font:{size:11},color:'#888'},grid:{display:false}},
+        y:{stacked:true,ticks:{callback:v=>sym()+(v/1000).toFixed(0)+'k',font:{size:11},color:'#888'},grid:{color:'rgba(128,128,128,0.1)'}}}}
+  });
+}
+
+function updateChartKostenDonut(kats){
+  destroyChart('kosten-donut');
+  const labels=kats.map(k=>k.name);
+  const data=kats.map(k=>parseFloat(k.betrag)||0);
+  const colors=kats.map((_,i)=>KOSTEN_COLORS[i%KOSTEN_COLORS.length]);
+  const total=data.reduce((a,b)=>a+b,0);
+  document.getElementById('kosten-donut-legend').innerHTML=labels.map((n,i)=>{
+    const share=total>0?(data[i]/total*100).toFixed(1):'0';
+    return`<span><span class="legend-dot" style="background:${colors[i]}"></span>${n} ${share}%</span>`;
+  }).join('');
+  charts['kosten-donut']=new Chart(document.getElementById('chart-kosten-donut'),{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:'rgba(255,255,255,0.3)'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}}}
+  });
+}
+
+function updateChartKostenBar(kostenMonate){
+  destroyChart('kosten-bar');
+  charts['kosten-bar']=new Chart(document.getElementById('chart-kosten-bar'),{
+    type:'bar',
+    data:{labels:MONATE,datasets:kostenKategorien.map((k,i)=>({label:k.name,data:kostenMonate[i],backgroundColor:KOSTEN_COLORS[i%KOSTEN_COLORS.length],borderWidth:0,stack:'k'}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,ticks:{autoSkip:false,font:{size:11},color:'#888'},grid:{display:false}},
+        y:{stacked:true,ticks:{callback:v=>sym()+(v/1000).toFixed(0)+'k',font:{size:11},color:'#888'},grid:{color:'rgba(128,128,128,0.1)'}}}}
+  });
+}
+
+function updateChartSzenario(wc,plan,bc,accent){
+  destroyChart('szenario');
+  charts['szenario']=new Chart(document.getElementById('chart-szenario'),{
+    type:'bar',
+    data:{labels:['Worst-Case','Planung','Best-Case'],datasets:[{
+      data:[wc,plan,bc],backgroundColor:['rgba(216,90,48,0.8)',accent,'rgba(29,158,117,0.8)'],borderWidth:0,borderRadius:4
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}},
+      scales:{x:{ticks:{callback:v=>sym()+(v/1000).toFixed(0)+'k',font:{size:11},color:'#888'},grid:{color:'rgba(128,128,128,0.1)'}},
+        y:{ticks:{font:{size:13}},grid:{display:false}}}}
+  });
+}
+
+function updateDetailTable(plan,bc,wc,vorjahr,gew,prodMonate,kostenSumMonate,ergebnisMonate){
+  const s=sym();
+  const vjM=gew.map(g=>vorjahr*g/100);
+  let html='<table style="width:100%;font-size:11.5px;border-collapse:collapse;table-layout:fixed">';
+  const headers=['Monat','Plan','Best','Worst','vs.VJ','Jahres-abos','Monats-abos','Firmen-liz.','Consulting','Umsatz∑','Kosten','Ergebnis'];
+  html+='<thead><tr>';
+  headers.forEach(h=>{html+=`<th style="padding:6px 4px;text-align:right;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-lo);white-space:nowrap">${h}</th>`});
+  html+='</tr></thead><tbody>';
+  let sP=0,sVJ=0,sK=0;
+  plan.forEach((p,i)=>{
+    const vj=vjM[i],diff=vj>0?((p-vj)/vj)*100:0,col=diff>=0?'#1D9E75':'#D85A30';
+    const ps=prodMonate.reduce((a,pm)=>a+pm[i],0);
+    const erg=ergebnisMonate[i];
+    sP+=p;sVJ+=vj;sK+=kostenSumMonate[i];
+    html+=`<tr style="border-bottom:0.5px solid var(--color-border-lo)">
+      <td style="padding:5px 4px;text-align:right;color:var(--color-text-secondary)">${MONATE[i]}</td>
+      <td style="padding:5px 4px;text-align:right;font-weight:500">${s}${Math.round(p).toLocaleString('de-DE')}</td>
+      <td style="padding:5px 4px;text-align:right;color:#1D9E75">${s}${Math.round(bc[i]).toLocaleString('de-DE')}</td>
+      <td style="padding:5px 4px;text-align:right;color:#D85A30">${s}${Math.round(wc[i]).toLocaleString('de-DE')}</td>
+      <td style="padding:5px 4px;text-align:right;color:${col}">${(diff>=0?'+':'')+diff.toFixed(1)}%</td>
+      ${prodMonate.map(pm=>`<td style="padding:5px 4px;text-align:right;color:var(--color-text-secondary)">${s}${Math.round(pm[i]).toLocaleString('de-DE')}</td>`).join('')}
+      <td style="padding:5px 4px;text-align:right;font-weight:500">${s}${Math.round(ps).toLocaleString('de-DE')}</td>
+      <td style="padding:5px 4px;text-align:right;color:#D85A30">${s}${Math.round(kostenSumMonate[i]).toLocaleString('de-DE')}</td>
+      <td style="padding:5px 4px;text-align:right;font-weight:500;color:${erg>=0?'#1D9E75':'#D85A30'}">${s}${Math.round(erg).toLocaleString('de-DE')}</td>
+    </tr>`;
+  });
+  const gD=sVJ>0?((sP-sVJ)/sVJ)*100:0;
+  const sErg=sP-sK;
+  html+=`<tr style="font-weight:500;background:var(--color-bg-secondary)">
+    <td style="padding:6px 4px;text-align:right">∑</td>
+    <td style="padding:6px 4px;text-align:right">${s}${Math.round(sP).toLocaleString('de-DE')}</td>
+    <td colspan="3" style="padding:6px 4px;text-align:right;color:${gD>=0?'#1D9E75':'#D85A30'}">${(gD>=0?'+':'')+gD.toFixed(1)}%</td>
+    ${prodMonate.map(pm=>`<td style="padding:6px 4px;text-align:right">${s}${Math.round(pm.reduce((a,b)=>a+b,0)).toLocaleString('de-DE')}</td>`).join('')}
+    <td style="padding:6px 4px;text-align:right">${s}${Math.round(sP).toLocaleString('de-DE')}</td>
+    <td style="padding:6px 4px;text-align:right;color:#D85A30">${s}${Math.round(sK).toLocaleString('de-DE')}</td>
+    <td style="padding:6px 4px;text-align:right;color:${sErg>=0?'#1D9E75':'#D85A30'}">${s}${Math.round(sErg).toLocaleString('de-DE')}</td>
+  </tr></tbody></table>`;
+  document.getElementById('detail-table').innerHTML=html;
+}
+
+function handleCSVUpload(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>parseCSV(e.target.result,file.name);
+  reader.readAsText(file,'utf-8');
+  input.value='';
+}
+
+function parseCSV(text,filename){
+  const statusEl=document.getElementById('csv-status');
+  try{
+    const lines=text.split(/\r?\n/).filter(l=>l.trim());
+    if(lines.length<2){showCSVStatus('Datei enthält zu wenige Zeilen.','danger');return}
+    const sep=lines[0].includes(';')?';':',';
+    const headers=lines[0].split(sep).map(h=>h.replace(/["\s]/g,'').toLowerCase());
+
+    const isLexoffice=headers.some(h=>h.includes('buchungstext')||h.includes('beleg')||h.includes('nettobetrag'));
+    const kategIdx=headers.findIndex(h=>h.includes('buchungstext')||h.includes('beschreibung')||h.includes('kategorie')||h.includes('name'));
+    const betragIdx=headers.findIndex(h=>h.includes('nettobetrag')||h.includes('betrag')&&!h.includes('umsatz'));
+    const altBetragIdx=headers.findIndex(h=>h.includes('betrag'));
+
+    const useIdx=betragIdx>=0?betragIdx:altBetragIdx;
+    if(useIdx<0){showCSVStatus('Keine Betragsspalte gefunden. Erwartet: Betrag, Nettobetrag oder ähnlich.','danger');return}
+
+    const grouped={};
+    let rowCount=0;
+    for(let i=1;i<lines.length;i++){
+      const cells=splitCSVLine(lines[i],sep);
+      if(cells.length<=useIdx)continue;
+      const rawBetrag=cells[useIdx].replace(/["\s]/g,'').replace(',','.');
+      const betrag=Math.abs(parseFloat(rawBetrag));
+      if(isNaN(betrag)||betrag===0)continue;
+      const kat=kategIdx>=0?cells[kategIdx].replace(/"/g,'').trim():'Import';
+      grouped[kat]=(grouped[kat]||0)+betrag;
+      rowCount++;
+    }
+    if(Object.keys(grouped).length===0){showCSVStatus('Keine verwertbaren Zeilen gefunden. Prüfe das Dateiformat.','danger');return}
+
+    kostenKategorien=Object.entries(grouped).map(([name,betrag],i)=>({id:kostenIdCounter++,name,betrag:Math.round(betrag)}));
+    renderKostenRows();
+    berechne();
+    showCSVStatus(`✓ ${rowCount} Buchungen importiert → ${Object.keys(grouped).length} Kategorien aus „${filename}"`,'success');
+  }catch(err){showCSVStatus('Fehler beim Parsen: '+err.message,'danger')}
+}
+
+function splitCSVLine(line,sep){
+  const result=[];let cur='';let inQ=false;
+  for(let c of line){if(c==='"'){inQ=!inQ}else if(c===sep&&!inQ){result.push(cur);cur=''}else{cur+=c}}
+  result.push(cur);return result;
+}
+
+function showCSVStatus(msg,type){
+  const el=document.getElementById('csv-status');
+  el.style.display='block';
+  el.style.background=type==='success'?'var(--color-bg-success)':'var(--color-bg-danger)';
+  el.style.color=type==='success'?'var(--color-text-success)':'var(--color-text-danger)';
+  el.style.border='0.5px solid '+(type==='success'?'var(--color-border-success)':'var(--color-border-danger)');
+  el.style.padding='8px 12px';el.style.borderRadius='var(--r-md)';el.style.fontSize='13px';
+  el.textContent=msg;
+}
+
+function exportCSV(){
+  const s=sym();
+  const gew=getGew();
+  const vorjahr=parseFloat(document.getElementById('p-vorjahr').value)||0;
+  const wachstum=parseFloat(document.getElementById('p-wachstum').value)||0;
+  const jahresplan=vorjahr*(1+wachstum/100);
+  const planMonate=gew.map(g=>jahresplan*g/100);
+  const kostenMonate=getKostenMonate();
+  const kostenSumMonate=MONATE.map((_,i)=>kostenMonate.reduce((a,km)=>a+km[i],0));
+  const prodUmsatz=getProdUmsatz();
+  const prodMonate=prodUmsatz.map(rev=>gew.map(g=>rev*g/100));
+  const firma=document.getElementById('brand-name').value||'Unternehmen';
+  const jahr=document.getElementById('geschaeftsjahr').value||'2025';
+
+  let csv=`Umsatzplanung ${firma} ${jahr}\n\n`;
+  csv+='Monat;Plan-Umsatz;'+PROD_NAMES.join(';')+';Gesamtkosten;'+kostenKategorien.map(k=>k.name).join(';')+';Ergebnis\n';
+  MONATE.forEach((m,i)=>{
+    const erg=planMonate[i]-kostenSumMonate[i];
+    csv+=m+';'+Math.round(planMonate[i])+';'+prodMonate.map(pm=>Math.round(pm[i])).join(';')+';'+Math.round(kostenSumMonate[i])+';'+kostenMonate.map(km=>Math.round(km[i])).join(';')+';'+Math.round(erg)+'\n';
+  });
+  const totalUmsatz=planMonate.reduce((a,b)=>a+b,0);
+  const totalKosten=kostenSumMonate.reduce((a,b)=>a+b,0);
+  csv+='\nJahressumme;'+Math.round(totalUmsatz)+';'+prodMonate.map(pm=>Math.round(pm.reduce((a,b)=>a+b,0))).join(';')+';'+Math.round(totalKosten)+';'+kostenMonate.map(km=>Math.round(km.reduce((a,b)=>a+b,0))).join(';')+';'+Math.round(totalUmsatz-totalKosten)+'\n';
+  csv+='\nKostenkategorien\nKategorie;Jahresbetrag\n';
+  kostenKategorien.forEach(k=>{csv+=k.name+';'+Math.round(k.betrag)+'\n'});
+
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Umsatzplanung_${firma.replace(/\s+/g,'_')}_${jahr}.csv`;
+  a.click();URL.revokeObjectURL(a.href);
+}
+
+function exportPDF(){
+  const firma=document.getElementById('brand-name').value||'Umsatzplanungsrechner';
+  const jahr=document.getElementById('geschaeftsjahr').value||'2025';
+  document.title=`Umsatzplanung_${firma}_${jahr}`;
+  window.print();
+  setTimeout(()=>{document.title='Umsatzplanungsrechner'},1000);
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('tab-'+this.dataset.tab).classList.add('active');
+    setTimeout(berechne,30);
+  });
+});
+
+document.getElementById('p-saison').addEventListener('change',function(){
+  const m=this.value==='manuell';
+  document.getElementById('manuell-bereich').style.display=m?'block':'none';
+  if(m)buildMonthInputs();
+  berechne();
+});
+
+function buildMonthInputs(){
+  const c=document.getElementById('month-inputs');c.innerHTML='';
+  MONATE.forEach((m,i)=>{
+    const cell=document.createElement('div');cell.className='month-cell';
+    cell.innerHTML=`<span class="month-name-lbl">${m}</span><input type="number" id="mw-${i}" value="${manuelleGew[i].toFixed(2)}" step="0.1" min="0" max="100" style="font-size:12px">`;
+    c.appendChild(cell);
+  });
+  document.querySelectorAll('[id^="mw-"]').forEach((inp,i)=>{
+    inp.addEventListener('input',()=>{
+      manuelleGew[i]=parseFloat(inp.value)||0;
+      const sum=manuelleGew.reduce((a,b)=>a+b,0);
+      const el=document.getElementById('gewichtung-summe');
+      el.textContent='Summe: '+sum.toFixed(2)+'% '+(Math.abs(sum-100)<0.1?'✓':'(Ziel: 100%)');
+      el.style.color=Math.abs(sum-100)<0.1?'#1D9E75':'#D85A30';
+      berechne();
+    });
+  });
+}
+
+['p-vorjahr','p-wachstum','p-currency','qty-0','qty-1','qty-2','qty-3'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',berechne);
+});
+document.getElementById('p-bestcase').addEventListener('input',function(){document.getElementById('p-bestcase-val').textContent=this.value+'%';berechne()});
+document.getElementById('p-worstcase').addEventListener('input',function(){document.getElementById('p-worstcase-val').textContent=this.value+'%';berechne()});
+document.getElementById('brand-name').addEventListener('input',function(){document.title=this.value||'Umsatzplanungsrechner'});
+
+document.getElementById('accent-color').addEventListener('input',function(){
+  const val=this.value;
+  document.documentElement.style.setProperty('--accent',val);
+  const r=parseInt(val.slice(1,3),16),g=parseInt(val.slice(3,5),16),b=parseInt(val.slice(5,7),16);
+  document.documentElement.style.setProperty('--accent-bg',`rgba(${r},${g},${b},0.08)`);
+  berechne();
+});
+
+const dropZone=document.getElementById('csv-drop-zone');
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('drag-over')});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop',e=>{
+  e.preventDefault();dropZone.classList.remove('drag-over');
+  const file=e.dataTransfer.files[0];
+  if(file){const r=new FileReader();r.onload=ev=>parseCSV(ev.target.result,file.name);r.readAsText(file,'utf-8')}
+});
+
+berechne();
+</script>
+</body>
+</html>
